@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs / outputs
+*.log
+runs/
+
+# Dataset (not included in the repository)
+DepthEstimationUnreal/
+
+# Model weights: distributed via GitHub Releases
+checkpoint/*.pth
+
+# Reference papers (copyrighted PDFs, cited in the README)
+related_papers/
