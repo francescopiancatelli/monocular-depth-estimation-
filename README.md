@@ -69,6 +69,7 @@ projected back to 256 by the 1×1 convolution.
 
 ---
 
+## Results
 
 **Decoder ablation** (validation holdout, 40 images)
 
@@ -147,9 +148,7 @@ python main.py --is_train True --max_epochs 75 --batch_size 32 --lr 0.001
 ```
 
 **Colab** — switch the commented lines in `main.py` / `solver.py` (flat imports,
-Drive `data_dir`, `num_workers=4`). On the final Colab run the scheduler was
-switched to `MultiStepLR([33, 47, 60], gamma=0.5)`, since the 40-image
-validation set was too noisy to drive `ReduceLROnPlateau` reliably.
+Drive `data_dir`, `num_workers=4`).
 
 | Hyperparameter        | Value                                                   |
 | --------------------- | ------------------------------------------------------- |
@@ -159,9 +158,32 @@ validation set was too noisy to drive `ReduceLROnPlateau` reliably.
 | Encoder LR (stage1/2/3) | 5e-6 / 1e-5 / 2e-5                                     |
 | stage0 LR (ep ≥ 40)   | 5e-7                                                    |
 | Optimizer             | AdamW, weight_decay = 1e-2                               |
-| Scheduler             | ReduceLROnPlateau (factor=0.5, patience=4, cooldown=8)  |
+| LR scheduler          | ReduceLROnPlateau → MultiStepLR (final run) — see below |
 | Gradient clipping     | max_norm = 1.0                                           |
 | Input normalisation   | RGB / 255 → [0, 1]  (no ImageNet standardisation)       |
+
+### Learning-rate schedule
+
+Through most of development the schedule was **metric-driven**:
+`ReduceLROnPlateau` (factor = 0.5, patience = 4, cooldown = 8) monitoring the
+validation RMSE, so the learning rate adapted to the actual training curve.
+
+For the final run the priority shifted to **exploiting the small dataset to the
+fullest**: the validation holdout was shrunk to the minimum (40 images) so that
+almost all of the labelled data could be returned to training. With so few
+validation samples the RMSE signal became too noisy to detect plateaus
+reliably, so the schedule was switched to a **deterministic**
+`MultiStepLR([33, 47, 60], gamma = 0.5)` — the milestones taken from the epochs
+where the learning-rate drops had consistently helped in the earlier runs
+(which still used a large validation set).
+
+In short: `ReduceLROnPlateau` while the validation signal was trustworthy, then
+fixed milestones once it was traded away for more training data.
+
+> **Reproducibility:** `solver.py` uses `ReduceLROnPlateau` by default. To
+> reproduce the delivered checkpoint (final run), enable `MultiStepLR` by
+> following the commented instructions in `solver.py` (use
+> `self.scheduler.step()` with no argument in the fit loop).
 
 ---
 
@@ -199,7 +221,7 @@ python main.py --ckpt_file depth_70.pth      # delivered checkpoint (CNN decoder
 
 SSIM carries the dominant weight because it is the **primary challenge metric**
 — the objective is aligned with what is evaluated. Evaluation metrics: **SSIM**
-(primary, ↑) and **RMSE** (↓, also the scheduler signal).
+(primary, ↑) and **RMSE** (↓, also the scheduler signal in the plateau phase).
 
 ---
 
