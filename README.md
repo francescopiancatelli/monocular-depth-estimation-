@@ -169,12 +169,12 @@ validation set was too noisy to drive `ReduceLROnPlateau` reliably.
 
 The delivered checkpoint (`depth_70.pth`, ~126 MB) is not stored in the
 repository. Download it from the
-[Releases page](https://github.com/<user>/<repo>/releases) and place it in
+[Releases page](https://github.com/francescopiancatelli/monocular-depth-estimation-/releases) and place it in
 the `checkpoint/` folder:
 
 ```bash
 curl -L -o checkpoint/depth_70.pth \
-  https://github.com/<user>/<repo>/releases/download/v1.0/depth_70.pth
+  https://github.com/francescopiancatelli/monocular-depth-estimation-/releases/download/v1.0/depth_70.pth
 ```
 
 ---
